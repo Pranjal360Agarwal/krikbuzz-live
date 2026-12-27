@@ -7,6 +7,20 @@ and an **Ask-the-match** analyst that answers strictly from the stored scorebook
 One Node process runs everything: a custom server hosts Next.js (App Router, React 19) and
 the REST API, a WebSocket fan-out hub and a persistent ball-by-ball simulator on a single port.
 
+## Screenshots
+
+### Live match centre
+
+![Krikbuzz Live match centre showing the scoreboard, live feed, and fan chat](public/img1.png)
+
+### Ask the match
+
+![Ask the match panel showing a scorebook-grounded answer](public/img2.png)
+
+### Ball-by-ball commentary
+
+![Krikbuzz Live ball-by-ball commentary and match chat](public/img3.png)
+
 ---
 
 ## Quick start
