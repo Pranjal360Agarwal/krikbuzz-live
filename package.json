@@ -8,6 +8,7 @@
     "dev:next": "next dev",
     "build": "next build",
     "start": "tsx server/index.ts",
+    "worker": "tsx server/worker.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/unit/*.test.ts",
     "test:live": "node --import tsx --test tests/live/*.test.ts",

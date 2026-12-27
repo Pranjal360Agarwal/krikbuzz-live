@@ -37,7 +37,11 @@ import {
   type MatchRow,
 } from './store'
 
-type Deps = { engine: MatchEngine; hub: Hub; ai: AiService }
+type Deps = {
+  engine: Pick<MatchEngine, 'simulatorActive' | 'simulate'>
+  hub: Pick<Hub, 'clientCount' | 'broadcast'>
+  ai: AiService
+}
 
 const emailSchema = z
   .string()
@@ -143,15 +147,22 @@ export function createApiRouter(deps: Deps): express.Router {
   // Health
   // -------------------------------------------------------------------------
 
-  router.get('/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      time: new Date().toISOString(),
-      simulator: engine.simulatorActive,
-      ai: ai.available() ? 'gateway' : 'rule-fallback',
-      connections: hub.clientCount(),
-    })
-  })
+  router.get(
+    '/health',
+    asyncHandler(async (_req, res) => {
+      const lease = await query<{ active: boolean }>(
+        'SELECT lease_owner IS NOT NULL AND lease_until > now() AS active FROM matches WHERE id = $1',
+        [config.demoMatchId],
+      )
+      res.json({
+        status: 'ok',
+        time: new Date().toISOString(),
+        simulator: lease[0]?.active ?? engine.simulatorActive,
+        ai: ai.available() ? 'gateway' : 'rule-fallback',
+        connections: hub.clientCount(),
+      })
+    }),
+  )
 
   // -------------------------------------------------------------------------
   // Auth

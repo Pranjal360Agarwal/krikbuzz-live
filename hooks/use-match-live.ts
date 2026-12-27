@@ -103,6 +103,7 @@ export function useMatchLive(matchId: string, userId: string | null): MatchLiveS
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastAuxPollRef = useRef(0)
   const connectRef = useRef<() => void>(() => {})
 
   const refreshMatch = useCallback(async () => {
@@ -194,6 +195,15 @@ export function useMatchLive(matchId: string, userId: string | null): MatchLiveS
         if (res.balls.length > 0) processBalls(res.balls)
         else if (!socketOpen) void refreshMatch()
         if (!socketOpen) setConnection('polling')
+
+        const now = Date.now()
+        if (!socketOpen && now - lastAuxPollRef.current >= 5000) {
+          lastAuxPollRef.current = now
+          void refreshLeaderboard()
+          void api.chat(matchId, 60).then((chatRes) => {
+            if (aliveRef.current) setChat(chatRes.messages)
+          })
+        }
       } catch (err) {
         if (!aliveRef.current) return
         if (err instanceof ApiClientError && err.code === 'network') {
@@ -201,7 +211,7 @@ export function useMatchLive(matchId: string, userId: string | null): MatchLiveS
         }
       }
     }, POLL_INTERVAL_MS)
-  }, [matchId, processBalls, refreshMatch])
+  }, [matchId, processBalls, refreshLeaderboard, refreshMatch])
 
   const handleEvent = useCallback(
     (event: ServerEvent) => {
@@ -262,6 +272,11 @@ export function useMatchLive(matchId: string, userId: string | null): MatchLiveS
 
   const connect = useCallback(() => {
     if (!aliveRef.current || typeof window === 'undefined') return
+    if (process.env.NEXT_PUBLIC_REALTIME_MODE === 'polling') {
+      setConnection('polling')
+      startPolling()
+      return
+    }
     const existing = wsRef.current
     if (existing && (existing.readyState === WebSocket.OPEN || existing.readyState === WebSocket.CONNECTING)) return
 

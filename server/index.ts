@@ -24,7 +24,7 @@ async function main(): Promise<void> {
   const { createApiRouter } = await import('./api')
 
   await ensureSchema()
-  await seedUsers()
+  if (process.env.NODE_ENV !== 'production') await seedUsers()
 
   const wss = new WebSocketServer({ noServer: true })
   const hub = new Hub(wss)

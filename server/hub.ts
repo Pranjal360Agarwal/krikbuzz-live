@@ -5,6 +5,10 @@ import type { BallEvent } from './domain'
 
 export type OutboundEvent = { type: string; seq?: number; [key: string]: unknown }
 
+export type EventPublisher = {
+  broadcast(matchId: string, event: OutboundEvent): void
+}
+
 type Client = {
   ws: WebSocket
   matchId: string

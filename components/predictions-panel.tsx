@@ -76,6 +76,21 @@ export function PredictionsPanel({
   }, [matchId, userId, match.cycle])
 
   useEffect(() => {
+    if (!userId || process.env.NEXT_PUBLIC_REALTIME_MODE !== 'polling') return
+    let cancelled = false
+    const refresh = () => {
+      void api.myPredictions(matchId).then((res) => {
+        if (!cancelled) setPredictions(res.predictions)
+      }).catch(() => {})
+    }
+    const timer = setInterval(refresh, 5000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [matchId, userId, match.cycle])
+
+  useEffect(() => {
     if (!settlement || settlement.cycle !== match.cycle) return
     const key = `${settlement.cycle}:${settlement.innings}:${settlement.over}`
     if (lastSettlementKey.current === key) return

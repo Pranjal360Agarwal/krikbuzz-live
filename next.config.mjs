@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
+  env: {
+    NEXT_PUBLIC_REALTIME_MODE:
+      process.env.NEXT_PUBLIC_REALTIME_MODE || (process.env.VERCEL ? 'polling' : 'websocket'),
   },
   images: {
     unoptimized: true,

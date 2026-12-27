@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "daemons": {
+    "match-simulator": {
+      "root": ".",
+      "entrypoint": "Dockerfile.worker",
+      "command": ["pnpm", "worker"],
+      "instances": {
+        "iad1": 1
+      }
+    }
+  }
+}

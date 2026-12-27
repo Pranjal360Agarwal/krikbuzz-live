@@ -15,7 +15,7 @@ import {
   type ScorecardInnings,
 } from './domain'
 import { ApiError } from './http'
-import type { Hub, OutboundEvent } from './hub'
+import type { EventPublisher, OutboundEvent } from './hub'
 import { getLeaderboard, getMatchRow, matchMeta, type MatchRow } from './store'
 
 export type SettledPrediction = {
@@ -48,7 +48,7 @@ export class MatchEngine {
   private readonly instanceId = `sim-${randomUUID().slice(0, 8)}`
 
   constructor(
-    private hub: Hub,
+    private hub: EventPublisher,
     private ai: AiService,
   ) {}
 
