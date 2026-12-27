@@ -1,0 +1,48 @@
+{
+  "name": "krikbuzz-live",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "tsx server/index.ts",
+    "dev:next": "next dev",
+    "build": "next build",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/unit/*.test.ts",
+    "test:live": "node --import tsx --test tests/live/*.test.ts",
+    "loadtest": "node scripts/ws-loadtest.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.5.0",
+    "@vercel/analytics": "1.6.1",
+    "ai": "^7.1.20",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "express": "^5.3.0",
+    "lucide-react": "^1.16.0",
+    "next": "16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19",
+    "react-dom": "^19",
+    "shadcn": "^4.11.0",
+    "tailwind-merge": "^3.3.1",
+    "tsx": "^4.23.16",
+    "tw-animate-css": "^1.4.0",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/ws": "^8.18.2",
+    "postcss": "^8.5",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.3",
+    "typescript": "5.7.3"
+  }
+}
