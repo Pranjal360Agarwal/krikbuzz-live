@@ -26,17 +26,17 @@ Vercel deployment separates the request handlers from the simulator worker.
 
 ## Tech stack
 
-| Area | Technologies |
-| --- | --- |
-| Web app | Next.js 16 App Router, React 19, TypeScript 5.7 |
-| Styling and UI | Tailwind CSS 4, Base UI, Lucide React, custom components |
-| API and realtime | Node.js, Express 5, REST, `ws` WebSockets locally, HTTP polling on Vercel |
-| Data | PostgreSQL with `pg`; Neon is the documented hosted option |
-| AI | AI SDK 7, Vercel AI Gateway, Gemini models, grounded rule-based fallbacks |
-| Validation and auth | Zod, scrypt password hashes, SHA-256 hashed opaque sessions |
-| PWA | Web app manifest, service worker, offline API snapshot caching |
-| Deployment | Vercel Functions for the web app and API; Vercel Daemon for the match simulator |
-| Tooling | pnpm, tsx, Node.js test runner, WebSocket load-test script |
+| Area                | Technologies                                                                    |
+| ------------------- | ------------------------------------------------------------------------------- |
+| Web app             | Next.js 16 App Router, React 19, TypeScript 5.7                                 |
+| Styling and UI      | Tailwind CSS 4, Base UI, Lucide React, custom components                        |
+| API and realtime    | Node.js, Express 5, REST, `ws` WebSockets locally, HTTP polling on Vercel       |
+| Data                | PostgreSQL with `pg`; Neon is the documented hosted option                      |
+| AI                  | AI SDK 7, Vercel AI Gateway, Gemini models, grounded rule-based fallbacks       |
+| Validation and auth | Zod, scrypt password hashes, SHA-256 hashed opaque sessions                     |
+| PWA                 | Web app manifest, service worker, offline API snapshot caching                  |
+| Deployment          | Vercel Functions for the web app and API; Vercel Daemon for the match simulator |
+| Tooling             | pnpm, tsx, Node.js test runner, WebSocket load-test script                      |
 
 ---
 
@@ -67,7 +67,7 @@ The login screen has one-tap "Use demo" buttons for both accounts during local d
 | Command          | What it does                                                    |
 | ---------------- | --------------------------------------------------------------- |
 | `pnpm dev`       | Custom server: Next.js + API + WebSocket hub + simulator        |
-| `pnpm worker`    | Run the persistent match simulator without an HTTP server        |
+| `pnpm worker`    | Run the persistent match simulator without an HTTP server       |
 | `pnpm typecheck` | `tsc --noEmit`                                                  |
 | `pnpm test`      | Unit tests (domain invariants, moderation, grounded answers)    |
 | `pnpm test:live` | Contract tests against a running server (`TEST_BASE_URL`)       |
@@ -277,9 +277,9 @@ the ball transaction that completes the over — exactly once.
 
 ### Chat (auth required to post)
 
-| Method | Path                             | Notes                                                                                                                                                                                                             |
-| ------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/api/matches/:id/chat?limit=50` | last N messages, chronological                                                                                                                                                                                    |
+| Method | Path                             | Notes                                                                                                                                                                                                                                           |
+| ------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/matches/:id/chat?limit=50` | last N messages, chronological                                                                                                                                                                                                                  |
 | POST   | `/api/matches/:id/chat`          | `{text}` 1–280 chars → `201 {message}` (local WS broadcast; Vercel clients poll); `400` empty/too long; `422 {code:"moderation_blocked",category}`; `429 {code:"rate_limited",retryAfterMs}` (5 accepted messages / 10 s, `Retry-After` header) |
 
 ### Ask (public, 60 req/min per user/IP)
@@ -400,4 +400,4 @@ What breaks first and the path:
 6. **Edge.** Cache static/PWA assets and match snapshots at the CDN; rate limiting at the edge;
    keep the LLM behind the circuit breaker and a queue so commentary cost is bounded per match.
 
----
+# Made with ❤ by [Pranjal Agarwal](https://github.com/Pranjal360Agarwal).
