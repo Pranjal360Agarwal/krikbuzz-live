@@ -3,7 +3,8 @@ import { ensureSchema, pool } from './db'
 import { MatchEngine } from './engine'
 import type { EventPublisher } from './hub'
 
-process.env.NODE_ENV ??= 'development'
+const env = process.env as Record<string, string | undefined>
+env.NODE_ENV ??= 'development'
 if (process.env.NODE_ENV !== 'production') {
   try {
     process.loadEnvFile('.env.development.local')
