@@ -24,6 +24,22 @@ Vercel deployment separates the request handlers from the simulator worker.
 
 ---
 
+## Tech stack
+
+| Area | Technologies |
+| --- | --- |
+| Web app | Next.js 16 App Router, React 19, TypeScript 5.7 |
+| Styling and UI | Tailwind CSS 4, Base UI, Lucide React, custom components |
+| API and realtime | Node.js, Express 5, REST, `ws` WebSockets locally, HTTP polling on Vercel |
+| Data | PostgreSQL with `pg`; Neon is the documented hosted option |
+| AI | AI SDK 7, Vercel AI Gateway, Gemini models, grounded rule-based fallbacks |
+| Validation and auth | Zod, scrypt password hashes, SHA-256 hashed opaque sessions |
+| PWA | Web app manifest, service worker, offline API snapshot caching |
+| Deployment | Vercel Functions for the web app and API; Vercel Daemon for the match simulator |
+| Tooling | pnpm, tsx, Node.js test runner, WebSocket load-test script |
+
+---
+
 ## Quick start
 
 ```bash
@@ -133,22 +149,45 @@ simulated roughly **one delivery every 2.5 seconds** and persisted to Postgres:
 
 ## Architecture
 
+```mermaid
+flowchart TB
+  subgraph Local["Local and self-hosted"]
+    fan[Browser]
+    web["Next.js pages + Express REST API"]
+    hub["WebSocket hub<br/>replay and live fan-out"]
+    engine["MatchEngine<br/>lease-fenced simulator"]
+    db[(PostgreSQL)]
+    ai["AI Gateway<br/>with grounded rules fallback"]
+
+    fan -->|HTTP| web
+    fan <-->|"/ws: live balls, chat, results"| hub
+    web --> db
+    web --> hub
+    engine -->|"ball and settlement transactions"| db
+    engine -->|"commentary and match events"| hub
+    engine -.-> ai
+    web -.-> ai
+  end
+
+  subgraph Vercel["Vercel deployment"]
+    browser[Browser]
+    next["Next.js app + API Function"]
+    worker["Match simulator Daemon"]
+    hostedDb[("PostgreSQL<br/>DATABASE_URL")]
+    gateway["AI Gateway<br/>with grounded rules fallback"]
+
+    browser -->|"Pages and REST requests"| next
+    browser -->|"HTTP polling for live state"| next
+    next --> hostedDb
+    worker -->|"lease-fenced ball and settlement writes"| hostedDb
+    worker -.-> gateway
+    next -.-> gateway
+  end
 ```
-┌──────────────────────────── one Node process (tsx server/index.ts) ───────────────────────────┐
-│                                                                                                │
-│  Next.js (App Router, RSC + client)        Express /api router            ws  /ws hub          │
-│  app/page.tsx → <MatchCentre/>              auth · matches · balls        replay → live         │
-│  app/login, /signup, /match/[id]            predictions · leaderboard     dedupe by seq         │
-│        │                                          │                        ▲                    │
-│        │ fetch + WebSocket                        │                        │                    │
-│        ▼                                          ▼                        │                    │
-│  MatchEngine (single simulator, lease-fenced)  ──► ball tx ──► Hub.broadcast(ball, commentary…)  │
-│        │  playDelivery() pure state machine        │                                             │
-│        │  settle predictions in the same tx        ▼                                             │
-│  AiService (AI Gateway + circuit breaker)      Postgres (Neon): users, sessions, matches,       │
-│        └─ grounded rule fallback               balls, predictions, chat_messages, summaries     │
-└────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
+
+The local server keeps the UI, API, WebSocket hub, and simulator in one Node process. On Vercel,
+the API runs as a Function and the simulator runs separately; the browser polls the API for live
+state. The Daemon is production-only during Vercel's current beta.
 
 ```
 server/
